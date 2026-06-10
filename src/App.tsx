@@ -96,11 +96,20 @@ export default function App() {
     setIsDestructing(false);
   }, []);
 
+  const handleLoadExample = useCallback(() => {
+    setImageUrl('/template.png');
+    saveImage('/template.png');
+    setSettings((prev) => ({
+      ...prev,
+      sampleMode: 'luma'
+    }));
+  }, []);
+
   /* ── Homepage ── */
   if (screen === 'home' || screen === 'leaving') {
     return (
       <div className={`screen-wrapper ${screen === 'leaving' ? 'screen-exit' : ''}`}>
-        <HomePage onEnter={handleEnter} />
+        <HomePage onEnter={handleEnter} theme={settings.theme} />
       </div>
     );
   }
@@ -132,6 +141,9 @@ export default function App() {
         <div className="no-image-prompt">
           <div className="no-image-text">NO IMAGE LOADED</div>
           <div className="no-image-sub">Upload an image using the control panel →</div>
+          <button className="use-example-btn" onClick={handleLoadExample}>
+            USE EXAMPLE
+          </button>
         </div>
       )}
 

@@ -14,9 +14,10 @@ const BUTTON_DELAY = TITLE_DELAY + 550;
 
 type HomePageProps = {
   onEnter: () => void;
+  theme: string;
 };
 
-export function HomePage({ onEnter }: HomePageProps) {
+export function HomePage({ onEnter, theme }: HomePageProps) {
   const [visibleLines, setVisibleLines] = useState(0);
   const [showTitle, setShowTitle] = useState(false);
   const [showButton, setShowButton] = useState(false);
@@ -48,7 +49,7 @@ export function HomePage({ onEnter }: HomePageProps) {
   }, [skipped]);
 
   return (
-    <div className="home-screen scanlines crt-vignette" onClick={skip}>
+    <div className={`home-screen scanlines crt-vignette theme-${theme}`} onClick={skip}>
       {/* Corner decorations */}
       <div className="home-corner-deco home-corner-deco--tl" />
       <div className="home-corner-deco home-corner-deco--tr" />
