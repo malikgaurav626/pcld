@@ -12,8 +12,8 @@ import type { ParticleSampleMode } from './utils/sampleLogoToParticles';
 const tier = detectPerformanceTier();
 
 const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'synth',
-  renderMode: 'lines',
+  theme: 'xol',
+  renderMode: 'particles',
   particleSize: 2.0,
   particleCount: 50000,
   opacityVariation: 0.5,
