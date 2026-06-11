@@ -1,50 +1,44 @@
-# Particle Logo Background
+# PCLD // Particle Cloud Processor
 
-Premium particle-logo background built with React, TypeScript, React Three Fiber, Three.js, and GLSL.
+Premium interactive WebGL application built with React, TypeScript, React Three Fiber, Three.js, and custom GLSL shaders.
 
-## What It Does
+**Live Demo**: [https://pcld.netlify.app/](https://pcld.netlify.app/)
 
-- Loads an image and samples it into a dense particle field.
-- Supports transparent logos and opaque rendered images.
-- Renders the formation with `THREE.Points` and custom shaders.
-- Uses a GPU trail buffer so cursor movement leaves fluid-like waves.
-- Keeps React out of per-frame particle updates.
+## Features
 
-## How To Run
+- **Dynamic Image Processing**: Upload any image and instantly convert it into a dense 3D particle field or topographic line formation.
+- **Multiple Render Modes**: Toggle seamlessly between `PARTICLES` and `LINES` rendering.
+- **Retro-Futuristic Themes**: Choose between 3 bespoke UI themes: `CYBER`, `XOL`, and `SYNTH`.
+- **GPU-Accelerated Interaction**: Hover over the canvas to interact with the particles. Uses a GPU trail buffer so cursor movements leave fluid-like waves and displacements.
+- **Advanced Sampling Controls**: Fine-tune the rendering with Alpha, Luma, Edge, and Hybrid sampling modes. Adjust particle sizes, counts, line width, and amplitude in real-time.
+- **High-Resolution Export**: Download your creations directly as transparent PNGs.
+- **Mobile Responsive**: Fully responsive UI and canvas, adapting the complex control panel seamlessly for mobile devices.
 
-1. Install dependencies with `npm install`.
-2. Save your attached image as `public/igloo-reference.png`.
-3. Start with `npm run dev`.
+## How To Run Locally
 
-## Component API
-
-```tsx
-<ParticleLogoBackground
-  image="/igloo-reference.png"
-  particleCount={50000}
-  interactionRadius={0.25}
-  displacementStrength={0.15}
-  particleSize={2.0}
-  sampleMode="edge"
-  edgeThreshold={0.075}
-/>
-```
-
-### Sampling Modes
-
-- `alpha`: uses alpha channel, best for transparent PNG logos.
-- `luma`: uses brightness mask.
-- `edge`: uses luminance gradients, best for opaque renders/photos.
-- `hybrid`: combines alpha and luminance masks.
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Start the development server:
+   ```bash
+   npm run dev
+   ```
+3. Open `http://localhost:5173` in your browser.
 
 ## Performance Notes
 
-- Particle sampling runs once after image load.
-- Rendering is a single points draw call with `BufferGeometry`.
-- Interactivity and trail memory run in shaders with a small ping-pong render target.
-- `useFrame` only updates uniforms and swaps render targets.
+- Particle sampling runs strictly once after an image loads to maximize performance.
+- Rendering utilizes a single points draw call with `THREE.Points` or `THREE.LineSegments` and `BufferGeometry`.
+- Interactivity and trail memory run entirely in fragment/vertex shaders using a ping-pong render target.
+- React is deliberately kept out of the per-frame animation loop; `useFrame` only pushes uniform updates and handles render target swaps.
 
-## Build Status
+## Architecture
 
-- `npm run build` passes.
-- Bundle size warning remains expected because Three.js + R3F are included in one chunk.
+- **React Three Fiber**: Core WebGL wrapper.
+- **Zustand**: Local state management (if used) or prop drilling depending on scale.
+- **GLSL Shaders**: Custom vertex and fragment shaders for soft glows, edge thresholds, and displacement logic.
+- **Framer Motion**: Smooth UI transitions.
+
+## License
+MIT

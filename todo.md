@@ -4,7 +4,12 @@
 - [x] Install dependencies and confirm build succeeds.
 - [x] Add edge sampling mode for opaque images.
 - [x] Wire reusable API for sampling controls.
-- [ ] Save attached image as `public/igloo-reference.png` locally.
-- [ ] Tune particle count, point size, and interaction radius for final art direction.
-- [ ] Validate the GPU trail and displacement feel on target devices.
-- [ ] Run a final performance pass and record tradeoffs.
+- [x] Save attached image as `public/igloo-reference.png` locally.
+- [x] Tune particle count, point size, and interaction radius for final art direction.
+- [x] Validate the GPU trail and displacement feel on target devices.
+- [x] Run a final performance pass and record tradeoffs.
+- [x] Add control panel UI with distinct themes.
+- [x] Implement lines rendering mode.
+- [x] Ensure perfect mobile responsiveness.
+
+**Status: Project 1.0 Finalized.**
