@@ -543,6 +543,16 @@ body,
   border-bottom: none;
 }
 
+/* ── EXPERIMENTAL SECTION STYLING ── */
+.experimental-section {
+  border-left: 2px solid #ffaa00;
+}
+
+.experimental-section .section-header {
+  color: #ffaa00;
+  text-shadow: 0 0 6px rgba(255, 170, 0, 0.4);
+}
+
 /* ── SYNTH THEME LAYOUT OVERRIDES ── */
 .theme-synth .control-panel {
   top: auto;
@@ -659,6 +669,19 @@ body,
 .theme-xol .export-section {
   bottom: 120px;
   right: 0;
+}
+
+.theme-xol .render-mode-section {
+  top: 60px;
+  left: 0;
+}
+
+.theme-xol .experimental-section {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: max-content;
 }
 
 .theme-xol .self-destruct-btn {

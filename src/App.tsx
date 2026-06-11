@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { HomePage } from './components/HomePage';
 import { ControlPanel, type AppSettings } from './components/ControlPanel';
 import { ParticleLogoBackground } from './components/ParticleLogoBackground';
+import { LineRenderer } from './components/LineRenderer';
 import { loadImage, saveImage, loadSettings, saveSettings, clearImage } from './utils/storage';
 import { motion } from 'framer-motion';
 import { detectPerformanceTier, getPresetSettings } from './utils/performance';
@@ -12,6 +13,7 @@ const tier = detectPerformanceTier();
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'cyber',
+  renderMode: 'particles',
   particleSize: 2.0,
   particleCount: 50000,
   opacityVariation: 0.5,
@@ -22,6 +24,9 @@ const DEFAULT_SETTINGS: AppSettings = {
   displacementStrength: 0.15,
   sampleMode: 'edge' as ParticleSampleMode,
   edgeThreshold: 0.075,
+  lineCount: 100,
+  lineWidth: 1.5,
+  lineAmplitude: 0.15,
   ...getPresetSettings(tier),
 };
 
@@ -123,24 +128,41 @@ export default function App() {
     <main className={`workspace scanlines crt-vignette theme-${settings.theme} ${isGlitching ? 'glitch-active' : ''}`}>
       {isGlitching && <div className="glitch-overlay" />}
       {imageUrl ? (
-        <ParticleLogoBackground
-          image={imageUrl}
-          particleCount={settings.particleCount}
-          interactionRadius={settings.interactionRadius}
-          displacementStrength={settings.displacementStrength}
-          particleSize={settings.particleSize}
-          sampleMode={settings.sampleMode}
-          edgeThreshold={settings.edgeThreshold}
-          particleColor={settings.particleColor}
-          colorMode={settings.colorMode}
-          glowIntensity={settings.glowIntensity}
-          opacityVariation={settings.opacityVariation}
-          isDestructing={isDestructing}
-          onDestructComplete={handleDestructComplete}
-          onPointsRef={(ref) => {
-            pointsRef.current = ref;
-          }}
-        />
+        settings.renderMode === 'lines' ? (
+          <LineRenderer
+            image={imageUrl}
+            lineCount={settings.lineCount}
+            lineWidth={settings.lineWidth}
+            lineAmplitude={settings.lineAmplitude}
+            interactionRadius={settings.interactionRadius}
+            displacementStrength={settings.displacementStrength}
+            particleColor={settings.particleColor}
+            colorMode={settings.colorMode}
+            glowIntensity={settings.glowIntensity}
+            opacityVariation={settings.opacityVariation}
+            isDestructing={isDestructing}
+            onDestructComplete={handleDestructComplete}
+          />
+        ) : (
+          <ParticleLogoBackground
+            image={imageUrl}
+            particleCount={settings.particleCount}
+            interactionRadius={settings.interactionRadius}
+            displacementStrength={settings.displacementStrength}
+            particleSize={settings.particleSize}
+            sampleMode={settings.sampleMode}
+            edgeThreshold={settings.edgeThreshold}
+            particleColor={settings.particleColor}
+            colorMode={settings.colorMode}
+            glowIntensity={settings.glowIntensity}
+            opacityVariation={settings.opacityVariation}
+            isDestructing={isDestructing}
+            onDestructComplete={handleDestructComplete}
+            onPointsRef={(ref) => {
+              pointsRef.current = ref;
+            }}
+          />
+        )
       ) : (
         <div className="no-image-prompt">
           <div className="no-image-text">NO IMAGE LOADED</div>

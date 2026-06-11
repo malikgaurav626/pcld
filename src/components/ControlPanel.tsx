@@ -4,6 +4,7 @@ import type { ParticleSampleMode } from '../utils/sampleLogoToParticles';
 
 export type AppSettings = {
   theme: 'cyber' | 'xol' | 'synth';
+  renderMode: 'particles' | 'lines';
   particleSize: number;
   particleCount: number;
   opacityVariation: number;
@@ -14,6 +15,9 @@ export type AppSettings = {
   displacementStrength: number;
   sampleMode: ParticleSampleMode;
   edgeThreshold: number;
+  lineCount: number;
+  lineWidth: number;
+  lineAmplitude: number;
 };
 
 type ControlPanelProps = {
@@ -100,6 +104,21 @@ export function ControlPanel({
                 className={`theme-btn ${settings.theme === 'synth' ? 'active' : ''}`}
                 onClick={() => onSettingChange('theme', 'synth')}
               >SYNTH</button>
+            </div>
+          </motion.div>
+
+          {/* ── RENDER MODE ── */}
+          <motion.div layout transition={{ type: 'spring', damping: 20, stiffness: 100 }} className="panel-section render-mode-section">
+            <div className="section-header">RENDER_MODE</div>
+            <div className="theme-selector">
+              <button
+                className={`theme-btn ${settings.renderMode === 'particles' ? 'active' : ''}`}
+                onClick={() => onSettingChange('renderMode', 'particles')}
+              >PARTICLES</button>
+              <button
+                className={`theme-btn ${settings.renderMode === 'lines' ? 'active' : ''}`}
+                onClick={() => onSettingChange('renderMode', 'lines')}
+              >LINES</button>
             </div>
           </motion.div>
 
@@ -255,6 +274,40 @@ export function ControlPanel({
               onChange={(v) => onSettingChange('edgeThreshold', v)}
             />
           </motion.div>
+
+          {/* ── EXPERIMENTAL (lines) ── */}
+          {settings.renderMode === 'lines' && (
+            <motion.div layout transition={{ type: 'spring', damping: 20, stiffness: 100 }} className="panel-section experimental-section">
+              <div className="section-header">⚠ EXPERIMENTAL</div>
+              <SliderControl
+                id="line-count"
+                label="LINE COUNT"
+                value={settings.lineCount}
+                min={20}
+                max={300}
+                step={1}
+                onChange={(v) => onSettingChange('lineCount', v)}
+              />
+              <SliderControl
+                id="line-width"
+                label="LINE WIDTH"
+                value={settings.lineWidth}
+                min={0.5}
+                max={5}
+                step={0.1}
+                onChange={(v) => onSettingChange('lineWidth', v)}
+              />
+              <SliderControl
+                id="line-amplitude"
+                label="AMPLITUDE"
+                value={settings.lineAmplitude}
+                min={0.01}
+                max={0.5}
+                step={0.005}
+                onChange={(v) => onSettingChange('lineAmplitude', v)}
+              />
+            </motion.div>
+          )}
 
           {/* ── EXPORT ── */}
           <motion.div layout transition={{ type: 'spring', damping: 20, stiffness: 100 }} className="panel-section export-section">
