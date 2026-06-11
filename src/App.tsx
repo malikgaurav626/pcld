@@ -12,21 +12,21 @@ import type { ParticleSampleMode } from './utils/sampleLogoToParticles';
 const tier = detectPerformanceTier();
 
 const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'cyber',
-  renderMode: 'particles',
+  theme: 'synth',
+  renderMode: 'lines',
   particleSize: 2.0,
   particleCount: 50000,
   opacityVariation: 0.5,
-  particleColor: '#f5f7fb',
+  particleColor: '#ff007f',
   colorMode: 'original',
-  glowIntensity: 0.4,
-  interactionRadius: 0.25,
-  displacementStrength: 0.15,
-  sampleMode: 'edge' as ParticleSampleMode,
-  edgeThreshold: 0.075,
-  lineCount: 100,
-  lineWidth: 1.5,
-  lineAmplitude: 0.15,
+  glowIntensity: 0.65,
+  interactionRadius: 0.74,
+  displacementStrength: 0.16,
+  sampleMode: 'luma' as ParticleSampleMode,
+  edgeThreshold: 0.12,
+  lineCount: 222,
+  lineWidth: 3.0,
+  lineAmplitude: 0.01,
   ...getPresetSettings(tier),
 };
 
@@ -136,6 +136,8 @@ export default function App() {
             lineAmplitude={settings.lineAmplitude}
             interactionRadius={settings.interactionRadius}
             displacementStrength={settings.displacementStrength}
+            sampleMode={settings.sampleMode}
+            edgeThreshold={settings.edgeThreshold}
             particleColor={settings.particleColor}
             colorMode={settings.colorMode}
             glowIntensity={settings.glowIntensity}

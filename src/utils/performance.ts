@@ -33,26 +33,22 @@ export function getPresetSettings(tier: PerformanceTier): Partial<AppSettings> {
       return {
         particleCount: 15000,
         particleSize: 3.0,
-        glowIntensity: 0.2,
       };
     case 'medium':
       return {
         particleCount: 30000,
         particleSize: 2.5,
-        glowIntensity: 0.3,
       };
     case 'ultra':
       return {
         particleCount: 100000,
         particleSize: 1.5,
-        glowIntensity: 0.6,
       };
     case 'high':
     default:
       return {
         particleCount: 50000,
         particleSize: 2.0,
-        glowIntensity: 0.4,
       };
   }
 }

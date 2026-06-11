@@ -3,6 +3,8 @@ precision highp float;
 
 uniform float uTime;
 uniform float uAmplitude;
+uniform float uLineWidth;
+uniform float uPixelRatio;
 uniform float uInteractionRadius;
 uniform float uDisplacementStrength;
 uniform float uDestructTime;
@@ -57,6 +59,8 @@ void main() {
   }
 
   vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+  float perspectiveScale = 1.0 / max(0.6, -mvPosition.z);
+  gl_PointSize = uLineWidth * uPixelRatio * perspectiveScale;
   gl_Position = projectionMatrix * mvPosition;
 
   vBrightness = aBrightness;
@@ -97,7 +101,13 @@ vec3 seedToColor(float s) {
 }
 
 void main() {
+  // Soft circular point for smooth line appearance
+  vec2 centered = gl_PointCoord - 0.5;
+  float dist = length(centered);
+  float soft = 1.0 - smoothstep(0.3, 0.5, dist);
+
   float alpha = vBrightness * mix(1.0, 0.55 + vBrightness * 0.45, uOpacityVariation);
+  alpha *= soft;
   float sparkle = mix(0.88, 1.08, hash11(vSeed * 37.0 + floor(uTime * 4.0)));
 
   vec3 baseColor = uColor;

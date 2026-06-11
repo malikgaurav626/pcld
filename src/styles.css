@@ -469,13 +469,15 @@ body,
 .control-panel {
   position: fixed;
   top: 16px;
+  left: 16px;
   right: 16px;
-  width: 280px;
+  width: auto;
   max-height: calc(100vh - 32px);
   z-index: 100;
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  pointer-events: none;
 }
 
 .control-panel * {
@@ -495,9 +497,12 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
+  width: 280px;
+  float: right;
+  margin-bottom: 8px;
   backdrop-filter: blur(12px);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  pointer-events: auto;
 }
 
 .panel-toggle:hover {
@@ -511,14 +516,13 @@ body,
 }
 
 .panel-body {
-  background: var(--retro-bg-panel);
-  border: 1px solid var(--retro-border);
-  border-top: none;
-  backdrop-filter: blur(12px);
-  overflow-y: auto;
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
+  display: block;
   max-height: calc(100vh - 76px);
-  scrollbar-width: thin;
-  scrollbar-color: var(--retro-cyan-dim) transparent;
+  overflow-y: visible;
+  pointer-events: none;
 }
 
 .panel-body::-webkit-scrollbar {
@@ -536,21 +540,27 @@ body,
 /* Panel sections */
 .panel-section {
   padding: 10px 14px;
-  border-bottom: 1px solid var(--retro-border);
+  background: var(--retro-bg-panel);
+  border: 1px solid var(--retro-border);
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 280px;
+  margin-bottom: 8px;
+}
+
+.panel-section:nth-child(odd) {
+  float: left;
+  clear: left;
+}
+
+.panel-section:nth-child(even) {
+  float: right;
+  clear: right;
 }
 
 .panel-section:last-child {
-  border-bottom: none;
-}
-
-/* ── EXPERIMENTAL SECTION STYLING ── */
-.experimental-section {
-  border-left: 2px solid #ffaa00;
-}
-
-.experimental-section .section-header {
-  color: #ffaa00;
-  text-shadow: 0 0 6px rgba(255, 170, 0, 0.4);
+  /* No special border overrides needed with floats */
 }
 
 /* ── SYNTH THEME LAYOUT OVERRIDES ── */
@@ -562,6 +572,7 @@ body,
   transform: translateX(-50%);
   width: 90%;
   max-width: 1400px;
+  pointer-events: auto;
 }
 
 .theme-synth .panel-toggle {
@@ -575,17 +586,35 @@ body,
   flex-wrap: wrap;
   border-top: 1px solid var(--retro-border);
   align-items: flex-start;
+  background: var(--retro-bg-panel);
+  border: 1px solid var(--retro-border);
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .theme-synth .panel-section {
   flex: 1;
   min-width: 200px;
+  width: auto;
+  float: none;
   border-bottom: none;
   border-right: 1px solid var(--retro-border);
+  background: transparent;
+  border-top: none;
+  backdrop-filter: none;
+  margin-bottom: 0;
 }
 
 .theme-synth .panel-section:last-child {
   border-right: none;
+}
+
+.theme-synth .panel-section:nth-child(odd),
+.theme-synth .panel-section:nth-child(even) {
+  float: none;
+  clear: none;
 }
 
 .theme-synth .self-destruct-btn {
@@ -614,6 +643,7 @@ body,
   background: transparent;
   border: none;
   backdrop-filter: none;
+  display: block;
   position: relative;
   width: 100%;
   height: 100%;
@@ -640,7 +670,8 @@ body,
   right: 0;
 }
 
-.theme-xol .particles-section {
+.theme-xol .particles-section,
+.theme-xol .lines-section {
   bottom: 0;
   left: 0;
 }
@@ -676,13 +707,7 @@ body,
   left: 0;
 }
 
-.theme-xol .experimental-section {
-  bottom: 0;
-  left: 0;
-  right: 0;
-  margin: 0 auto;
-  width: max-content;
-}
+
 
 .theme-xol .self-destruct-btn {
   bottom: 20px;
@@ -1124,7 +1149,7 @@ input[type='color']::-webkit-color-swatch {
 .self-destruct-btn {
   position: absolute;
   bottom: 30px;
-  right: 30px;
+  left: 30px;
   z-index: 100;
   width: auto;
   animation: pulse-red 2s infinite;

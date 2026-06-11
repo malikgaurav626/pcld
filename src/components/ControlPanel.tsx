@@ -153,8 +153,9 @@ export function ControlPanel({
           </motion.div>
 
           {/* ── PARTICLES ── */}
-          <motion.div layout transition={{ type: 'spring', damping: 20, stiffness: 100 }} className="panel-section particles-section">
-            <div className="section-header">PARTICLES</div>
+          {settings.renderMode === 'particles' && (
+            <motion.div layout transition={{ type: 'spring', damping: 20, stiffness: 100 }} className="panel-section particles-section">
+              <div className="section-header">PARTICLES</div>
             <SliderControl
               id="particle-size"
               label="SIZE"
@@ -184,6 +185,7 @@ export function ControlPanel({
               onChange={(v) => onSettingChange('opacityVariation', v)}
             />
           </motion.div>
+          )}
 
           {/* ── COLOR ── */}
           <motion.div layout transition={{ type: 'spring', damping: 20, stiffness: 100 }} className="panel-section color-section">
@@ -275,10 +277,10 @@ export function ControlPanel({
             />
           </motion.div>
 
-          {/* ── EXPERIMENTAL (lines) ── */}
+          {/* ── LINES ── */}
           {settings.renderMode === 'lines' && (
-            <motion.div layout transition={{ type: 'spring', damping: 20, stiffness: 100 }} className="panel-section experimental-section">
-              <div className="section-header">⚠ EXPERIMENTAL</div>
+            <motion.div layout transition={{ type: 'spring', damping: 20, stiffness: 100 }} className="panel-section lines-section">
+              <div className="section-header">LINES</div>
               <SliderControl
                 id="line-count"
                 label="LINE COUNT"

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { lineVertexShader, lineFragmentShader } from '../shaders/lineShaders';
+import type { ParticleSampleMode } from '../utils/sampleLogoToParticles';
 
 export type LineRendererProps = {
   image: string;
@@ -11,6 +12,8 @@ export type LineRendererProps = {
   lineAmplitude?: number;
   interactionRadius?: number;
   displacementStrength?: number;
+  sampleMode?: ParticleSampleMode;
+  edgeThreshold?: number;
   className?: string;
   style?: CSSProperties;
   backgroundColor?: string;
@@ -39,6 +42,8 @@ async function sampleImageToLines(
   imageUrl: string,
   lineCount: number,
   amplitude: number,
+  sampleMode: ParticleSampleMode = 'alpha',
+  edgeThreshold: number = 0.075,
 ): Promise<LineSampleData> {
   const image = await loadImg(imageUrl);
   const maxTextureSize = 1024;
@@ -55,6 +60,13 @@ async function sampleImageToLines(
   ctx.clearRect(0, 0, width, height);
   ctx.drawImage(image, 0, 0, width, height);
   const imageData = ctx.getImageData(0, 0, width, height).data;
+
+  // Pre-compute luminance map for edge detection
+  const luminance = new Float32Array(width * height);
+  for (let i = 0; i < width * height; i++) {
+    const off = i * 4;
+    luminance[i] = (imageData[off] / 255) * 0.2126 + (imageData[off + 1] / 255) * 0.7152 + (imageData[off + 2] / 255) * 0.0722;
+  }
 
   const imageAspect = width / height;
   const fitScale = 0.96;
@@ -78,7 +90,30 @@ async function sampleImageToLines(
       const b = imageData[idx + 2] / 255;
       const a = imageData[idx + 3] / 255;
       const luma = r * 0.2126 + g * 0.7152 + b * 0.0722;
-      const bright = luma * a;
+
+      // Apply sampling mode filter (same logic as particle system)
+      let score = 0;
+      const alphaThreshold = 0.04;
+      const lumaThreshold = 0.64;
+      if (sampleMode === 'alpha') {
+        score = a > alphaThreshold ? a : 0;
+      } else if (sampleMode === 'luma') {
+        score = luma > lumaThreshold ? luma : 0;
+      } else if (sampleMode === 'hybrid') {
+        const alphaMask = a > alphaThreshold ? a : 0;
+        const lumaMask = luma > lumaThreshold ? luma : 0;
+        score = Math.max(alphaMask, lumaMask);
+      } else {
+        // edge mode
+        const left = luminance[y * width + Math.max(0, x - 1)];
+        const right = luminance[y * width + Math.min(width - 1, x + 1)];
+        const up = luminance[Math.max(0, y - 1) * width + x];
+        const down = luminance[Math.min(height - 1, y + 1) * width + x];
+        const gradient = Math.abs(right - left) + Math.abs(down - up);
+        score = gradient > edgeThreshold ? gradient : 0;
+      }
+
+      const bright = score > 0 ? luma * a : 0;
 
       const baseX = ((x + 0.5) / width - 0.5) * 2 * fitScale * imageAspect;
       const displaceX = baseX + bright * amplitude;
@@ -124,6 +159,8 @@ export function LineRenderer({
   lineAmplitude = 0.15,
   interactionRadius = 0.25,
   displacementStrength = 0.15,
+  sampleMode = 'alpha',
+  edgeThreshold = 0.075,
   className,
   style,
   backgroundColor = '#0a0a0f',
@@ -137,15 +174,14 @@ export function LineRenderer({
   const [lineData, setLineData] = useState<LineSampleData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Suppress unused warning — lineWidth is passed but WebGL1 only supports 1px lines
-  void _lineWidth;
+  // lineWidth is now passed through to the scene
 
   useEffect(() => {
     let mounted = true;
     setLineData(null);
     setError(null);
 
-    sampleImageToLines(image, lineCount, lineAmplitude)
+    sampleImageToLines(image, lineCount, lineAmplitude, sampleMode, edgeThreshold)
       .then((data) => {
         if (mounted) setLineData(data);
       })
@@ -154,7 +190,7 @@ export function LineRenderer({
       });
 
     return () => { mounted = false; };
-  }, [image, lineCount, lineAmplitude]);
+  }, [image, lineCount, lineAmplitude, sampleMode, edgeThreshold]);
 
   return (
     <div className={className} style={{ ...style, background: backgroundColor, width: '100vw', height: '100vh' }}>
@@ -168,6 +204,7 @@ export function LineRenderer({
         {lineData && !error && (
           <LineScene
             lineData={lineData}
+            lineWidth={_lineWidth}
             interactionRadius={interactionRadius}
             displacementStrength={displacementStrength}
             particleColor={particleColor}
@@ -195,6 +232,7 @@ export function LineRenderer({
 
 type LineSceneProps = {
   lineData: LineSampleData;
+  lineWidth: number;
   interactionRadius: number;
   displacementStrength: number;
   particleColor: string;
@@ -207,6 +245,7 @@ type LineSceneProps = {
 
 function LineScene({
   lineData,
+  lineWidth,
   interactionRadius,
   displacementStrength,
   particleColor,
@@ -221,7 +260,7 @@ function LineScene({
   const pointerCurrent = useRef(new THREE.Vector2(-10, -10));
   const isPointerActive = useRef(false);
   const destructStartTime = useRef<number | null>(null);
-  const linesRef = useRef<THREE.Line[]>([]);
+  const linesRef = useRef<THREE.Points[]>([]);
   const { scene } = useThree();
 
   // Single shared material
@@ -233,6 +272,8 @@ function LineScene({
       uniforms: {
         uTime: { value: 0 },
         uAmplitude: { value: 0.15 },
+        uLineWidth: { value: 1.5 },
+        uPixelRatio: { value: 1 },
         uInteractionRadius: { value: 0.25 },
         uDisplacementStrength: { value: 0.15 },
         uDestructTime: { value: 0.0 },
@@ -268,7 +309,7 @@ function LineScene({
       geom.setAttribute('aSeed', new THREE.BufferAttribute(lineInfo.seeds, 1));
       geom.setAttribute('aOriginalColor', new THREE.BufferAttribute(lineInfo.colors, 3));
 
-      const lineObj = new THREE.Line(geom, material);
+      const lineObj = new THREE.Points(geom, material);
       lineObj.frustumCulled = false;
       group.add(lineObj);
       linesRef.current.push(lineObj);
@@ -302,6 +343,8 @@ function LineScene({
     material.uniforms.uPointer.value.copy(pointerCurrent.current);
     material.uniforms.uInteractionRadius.value = interactionRadius;
     material.uniforms.uDisplacementStrength.value = displacementStrength;
+    material.uniforms.uLineWidth.value = lineWidth;
+    material.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
     material.uniforms.uColor.value.set(particleColor);
     material.uniforms.uGlowIntensity.value = glowIntensity;
     material.uniforms.uColorMode.value = colorModeValue;
