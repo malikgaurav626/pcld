@@ -4,7 +4,6 @@ import { HomePage } from './components/HomePage';
 import { ControlPanel, type AppSettings } from './components/ControlPanel';
 import { ParticleLogoBackground } from './components/ParticleLogoBackground';
 import { loadImage, saveImage, loadSettings, saveSettings, clearImage } from './utils/storage';
-import { exportPointCloudAsGLB } from './utils/exportGLB';
 import { motion } from 'framer-motion';
 import { detectPerformanceTier, getPresetSettings } from './utils/performance';
 import type { ParticleSampleMode } from './utils/sampleLogoToParticles';
@@ -79,9 +78,14 @@ export default function App() {
     [],
   );
 
-  const handleExportGLB = useCallback(() => {
-    if (pointsRef.current) {
-      exportPointCloudAsGLB(pointsRef.current);
+  const handleExportPNG = useCallback(() => {
+    const canvas = document.querySelector('canvas');
+    if (canvas) {
+      const dataUrl = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'pcld-export.png';
+      a.click();
     }
   }, []);
 
@@ -152,7 +156,7 @@ export default function App() {
         imageUrl={imageUrl}
         onSettingChange={handleSettingChange}
         onImageUpload={handleImageUpload}
-        onExportGLB={handleExportGLB}
+        onExportPNG={handleExportPNG}
       />
 
       {imageUrl && (

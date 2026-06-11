@@ -93,7 +93,7 @@ export function ParticleLogoBackground({
     <div className={className} style={{ ...style, background: backgroundColor, width: '100vw', height: '100vh' }}>
       <Canvas
         dpr={[1, 2]}
-        gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', depth: false, stencil: false }}
+        gl={{ preserveDrawingBuffer: true, antialias: true, alpha: false, powerPreference: 'high-performance', depth: false, stencil: false }}
         camera={{ position: [0, 0, 2.5], near: 0.1, far: 20 }}
         resize={{ scroll: false, debounce: { scroll: 50, resize: 0 } }}
       >

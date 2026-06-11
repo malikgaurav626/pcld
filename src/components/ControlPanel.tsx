@@ -21,7 +21,7 @@ type ControlPanelProps = {
   imageUrl: string | null;
   onSettingChange: (key: string, value: number | string | boolean) => void;
   onImageUpload: (file: File) => void;
-  onExportGLB: () => void;
+  onExportPNG: () => void;
 };
 
 export function ControlPanel({
@@ -29,7 +29,7 @@ export function ControlPanel({
   imageUrl,
   onSettingChange,
   onImageUpload,
-  onExportGLB,
+  onExportPNG,
 }: ControlPanelProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -261,11 +261,11 @@ export function ControlPanel({
             <div className="section-header">EXPORT</div>
             <button
               className="retro-btn retro-btn--amber"
-              id="export-glb"
-              onClick={onExportGLB}
+              id="export-png"
+              onClick={onExportPNG}
               disabled={!imageUrl}
             >
-              <span className="icon">⬇</span> DOWNLOAD MODEL
+              <span className="icon">⬇</span> DOWNLOAD AS PNG
             </button>
           </motion.div>
         </div>
